@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Production Manager — RealPrize & Lonestar</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f11;
+    --surface: #18181c;
+    --surface2: #222228;
+    --border: #2e2e38;
+    --text: #e8e8f0;
+    --text-muted: #7a7a8f;
+    --text-dim: #4a4a5e;
+    --rp-blue: #3b7eff;
+    --rp-blue-soft: rgba(59,126,255,0.12);
+    --rp-blue-border: rgba(59,126,255,0.3);
+    --ls-green: #2ec97e;
+    --ls-green-soft: rgba(46,201,126,0.12);
+    --ls-green-border: rgba(46,201,126,0.3);
+    --accent: #e8e8f0;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.6);
+  }
+  [data-theme="light"] {
+    --bg: #f5f5f7;
+    --surface: #ffffff;
+    --surface2: #f0f0f5;
+    --border: #e0e0ea;
+    --text: #16161e;
+    --text-muted: #6e6e88;
+    --text-dim: #b0b0c8;
+    --rp-blue-soft: rgba(59,126,255,0.08);
+    --rp-blue-border: rgba(59,126,255,0.25);
+    --ls-green-soft: rgba(46,201,126,0.08);
+    --ls-green-border: rgba(46,201,126,0.25);
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-lg: 0 12px 48px rgba(0,0,0,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 48px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .logo-mark {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .logo-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .logo-dot.rp { background: var(--rp-blue); }
+  .logo-dot.ls { background: var(--ls-green); }
+
+  .brand-title {
+    font-family: 'Lato', sans-serif;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+    color: var(--text);
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 300;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .brand-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .brand-badge.rp {
+    background: var(--rp-blue-soft);
+    border: 1px solid var(--rp-blue-border);
+    color: var(--rp-blue);
+  }
+
+  .brand-badge.ls {
+    background: var(--ls-green-soft);
+    border: 1px solid var(--ls-green-border);
+    color: var(--ls-green);
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .badge-dot.rp { background: var(--rp-blue); }
+  .badge-dot.ls { background: var(--ls-green); }
+
+  .theme-toggle {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: all 0.2s;
+  }
+  .theme-toggle:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* MAIN */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 48px 80px;
+  }
+
+  /* CALENDAR NAV */
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 40px;
+  }
+
+  .month-display {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .month-name {
+    font-family: 'Lato', sans-serif;
+    font-size: 42px;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .month-year {
+    font-size: 20px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .nav-btn:hover { background: var(--surface2); border-color: var(--text-muted); }
+
+  .today-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 0 18px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+  }
+
+  .today-btn:hover { border-color: var(--text-muted); color: var(--text); }
+
+  /* CALENDAR GRID */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .day-header {
+    background: var(--surface);
+    padding: 16px 0;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .day-cell {
+    background: var(--surface);
+    min-height: 120px;
+    padding: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .day-cell:hover { background: var(--surface2); }
+
+  .day-cell.other-month { opacity: 0.35; cursor: default; }
+  .day-cell.other-month:hover { background: var(--surface); }
+
+  .day-cell.today .day-number {
+    background: var(--text);
+    color: var(--bg);
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .day-number {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .production-chip {
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    letter-spacing: 0.1px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+
+  .production-chip:hover { opacity: 0.8; }
+
+  .production-chip.rp {
+    background: var(--rp-blue-soft);
+    border: 1px solid var(--rp-blue-border);
+    color: var(--rp-blue);
+  }
+
+  .production-chip.ls {
+    background: var(--ls-green-soft);
+    border: 1px solid var(--ls-green-border);
+    color: var(--ls-green);
+  }
+
+  .more-indicator {
+    font-size: 11px;
+    color: var(--text-dim);
+    padding-left: 2px;
+  }
+
+  /* OVERLAY */
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .overlay.active { display: flex; }
+
+  /* POPUP */
+  .popup {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 540px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    animation: popIn 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.94) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .popup-header {
+    padding: 28px 32px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .popup-title-group {}
+
+  .popup-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .popup-date {
+    font-family: 'Lato', sans-serif;
+    font-size: 26px;
+    letter-spacing: -0.5px;
+  }
+
+  .popup-close {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 4px;
+    transition: all 0.2s;
+  }
+
+  .popup-close:hover { color: var(--text); border-color: var(--text-muted); }
+
+  .popup-body {
+    padding: 28px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  input, textarea, select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: 'Lato', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    padding: 12px 14px;
+    transition: border-color 0.2s;
+    outline: none;
+    width: 100%;
+    resize: none;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--text-muted);
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--text-dim); }
+
+  /* BRAND SELECTOR */
+  .brand-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .brand-option {
+    position: relative;
+  }
+
+  .brand-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .brand-option label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: none;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--text-muted);
+  }
+
+  .brand-option input[type="radio"]:checked + label.rp-label {
+    border-color: var(--rp-blue);
+    background: var(--rp-blue-soft);
+    color: var(--rp-blue);
+  }
+
+  .brand-option input[type="radio"]:checked + label.ls-label {
+    border-color: var(--ls-green);
+    background: var(--ls-green-soft);
+    color: var(--ls-green);
+  }
+
+  .brand-option label:hover {
+    border-color: var(--text-muted);
+    color: var(--text);
+  }
+
+  .brand-color-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .brand-color-dot.rp { background: var(--rp-blue); }
+  .brand-color-dot.ls { background: var(--ls-green); }
+
+  /* POPUP FOOTER */
+  .popup-footer {
+    padding: 20px 32px 28px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 12px 22px;
+    border-radius: var(--radius-sm);
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--text-muted); color: var(--text); }
+
+  .btn-primary {
+    background: var(--text);
+    border: 1px solid transparent;
+    color: var(--bg);
+    padding: 12px 26px;
+    border-radius: var(--radius-sm);
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .btn-primary:hover { opacity: 0.88; }
+
+  /* DETAIL POPUP */
+  .detail-popup-header-bar {
+    height: 5px;
+    width: 100%;
+  }
+
+  .detail-popup-header-bar.rp { background: var(--rp-blue); }
+  .detail-popup-header-bar.ls { background: var(--ls-green); }
+
+  .detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .detail-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .detail-value {
+    font-size: 15px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  .detail-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .detail-brand-pill.rp {
+    background: var(--rp-blue-soft);
+    border: 1px solid var(--rp-blue-border);
+    color: var(--rp-blue);
+  }
+
+  .detail-brand-pill.ls {
+    background: var(--ls-green-soft);
+    border: 1px solid var(--ls-green-border);
+    color: var(--ls-green);
+  }
+
+  .popup-action-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-danger {
+    background: transparent;
+    border: 1px solid rgba(255,80,80,0.3);
+    color: rgba(255,80,80,0.8);
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    font-family: 'Lato', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-danger:hover { background: rgba(255,80,80,0.08); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 40px;
+    background: var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .stat-item {
+    background: var(--surface);
+    padding: 18px 28px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-value {
+    font-family: 'Lato', sans-serif;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+  }
+
+  .stat-value.rp { color: var(--rp-blue); }
+  .stat-value.ls { color: var(--ls-green); }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+    letter-spacing: 0.3px;
+  }
+
+  /* Scrollable popup body */
+  .popup-body { max-height: 60vh; overflow-y: auto; }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+</style>
+</head>
+<body data-theme="dark">
+
+<header>
+  <div class="header-left">
+    <div class="logo-mark">
+      <div class="logo-dot rp"></div>
+      <div class="logo-dot ls"></div>
+    </div>
+    <div>
+      <div class="brand-title">Production Manager</div>
+      <div class="brand-sub">RealPlay</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="brand-badge rp"><div class="badge-dot rp"></div>RealPrize</div>
+    <div class="brand-badge ls"><div class="badge-dot ls"></div>Lonestar</div>
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="stats-bar" id="statsBar">
+    <div class="stat-item">
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-label">Productions this month</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value rp" id="statRP">0</div>
+      <div class="stat-label">RealPrize</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value ls" id="statLS">0</div>
+      <div class="stat-label">Lonestar</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="statUpcoming">0</div>
+      <div class="stat-label">Upcoming</div>
+    </div>
+  </div>
+
+  <div class="calendar-nav">
+    <div class="month-display">
+      <div class="month-name" id="monthName"></div>
+      <div class="month-year" id="monthYear"></div>
+    </div>
+    <div class="nav-controls">
+      <button class="nav-btn" onclick="changeMonth(-1)">&#8592;</button>
+      <button class="today-btn" onclick="goToToday()">Today</button>
+      <button class="nav-btn" onclick="changeMonth(1)">&#8594;</button>
+    </div>
+  </div>
+
+  <div class="calendar-grid" id="calendarGrid">
+    <div class="day-header">Sun</div>
+    <div class="day-header">Mon</div>
+    <div class="day-header">Tue</div>
+    <div class="day-header">Wed</div>
+    <div class="day-header">Thu</div>
+    <div class="day-header">Fri</div>
+    <div class="day-header">Sat</div>
+  </div>
+</main>
+
+<!-- ADD PRODUCTION OVERLAY -->
+<div class="overlay" id="addOverlay" onclick="closeAddPopup(event)">
+  <div class="popup" onclick="event.stopPropagation()">
+    <div class="popup-header">
+      <div class="popup-title-group">
+        <div class="popup-label">Schedule Production</div>
+        <div class="popup-date" id="addPopupDate"></div>
+      </div>
+      <button class="popup-close" onclick="closeAddPopup()">&#215;</button>
+    </div>
+    <div class="popup-body">
+      <div class="form-group">
+        <label>Production Name</label>
+        <input type="text" id="prodName" placeholder="e.g. Campaign Shoot Vol. 3" />
+      </div>
+      <div class="form-group">
+        <label>Brand</label>
+        <div class="brand-selector">
+          <div class="brand-option">
+            <input type="radio" name="brand" id="brandRP" value="rp" checked />
+            <label for="brandRP" class="rp-label">
+              <span class="brand-color-dot rp"></span>RealPrize
+            </label>
+          </div>
+          <div class="brand-option">
+            <input type="radio" name="brand" id="brandLS" value="ls" />
+            <label for="brandLS" class="ls-label">
+              <span class="brand-color-dot ls"></span>Lonestar
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input type="text" id="prodLocation" placeholder="e.g. Studio A, Tel Aviv" />
+      </div>
+      <div class="form-group">
+        <label>Equipment Required</label>
+        <textarea id="prodEquipment" rows="2" placeholder="e.g. DJI Osmo, Ring Light, Gimbal..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Cast / Talent</label>
+        <textarea id="prodActors" rows="2" placeholder="e.g. Maya K., Tom R., Sarah L."></textarea>
+      </div>
+    </div>
+    <div class="popup-footer">
+      <button class="btn-secondary" onclick="closeAddPopup()">Cancel</button>
+      <button class="btn-primary" onclick="saveProduction()">Save Production</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL POPUP OVERLAY -->
+<div class="overlay" id="detailOverlay" onclick="closeDetailPopup(event)">
+  <div class="popup" onclick="event.stopPropagation()">
+    <div class="detail-popup-header-bar" id="detailBar"></div>
+    <div class="popup-header">
+      <div class="popup-title-group">
+        <div class="popup-label" id="detailBrandLabel"></div>
+        <div class="popup-date" id="detailTitle"></div>
+      </div>
+      <button class="popup-close" onclick="closeDetailPopup()">&#215;</button>
+    </div>
+    <div class="popup-body">
+      <div style="margin-bottom:4px;">
+        <span class="detail-brand-pill" id="detailBrandPill"></span>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-row">
+          <div class="detail-label">Date</div>
+          <div class="detail-value" id="detailDate"></div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Location</div>
+          <div class="detail-value" id="detailLocation"></div>
+        </div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Equipment</div>
+        <div class="detail-value" id="detailEquipment"></div>
+      </div>
+      <div class="detail-row">
+        <div class="detail-label">Cast & Talent</div>
+        <div class="detail-value" id="detailActors"></div>
+      </div>
+    </div>
+    <div class="popup-footer">
+      <div class="popup-action-row">
+        <button class="btn-danger" id="deleteBtn">Delete</button>
+      </div>
+      <button class="btn-secondary" onclick="closeDetailPopup()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // STATE
+  let currentDate = new Date();
+  let viewYear = currentDate.getFullYear();
+  let viewMonth = currentDate.getMonth();
+  let selectedDay = null;
+  let selectedDayKey = null;
+  let productions = JSON.parse(localStorage.getItem('productions') || '{}');
+
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  function dayKey(y, m, d) {
+    return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  }
+
+  function formatDateLong(y, m, d) {
+    const date = new Date(y, m, d);
+    return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  }
+
+  function renderCalendar() {
+    const grid = document.getElementById('calendarGrid');
+    // Keep headers
+    const headers = Array.from(grid.querySelectorAll('.day-header'));
+    grid.innerHTML = '';
+    headers.forEach(h => grid.appendChild(h));
+
+    document.getElementById('monthName').textContent = MONTHS[viewMonth];
+    document.getElementById('monthYear').textContent = viewYear;
+
+    const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+    const today = currentDate;
+
+    // Prev month padding
+    for (let i = firstDay - 1; i >= 0; i--) {
+      const d = daysInPrev - i;
+      const cell = createCell(viewYear, viewMonth - 1, d, true);
+      grid.appendChild(cell);
+    }
+
+    // Current month
+    for (let d = 1; d <= daysInMonth; d++) {
+      const isToday = (d === today.getDate() && viewMonth === today.getMonth() && viewYear === today.getFullYear());
+      const cell = createCell(viewYear, viewMonth, d, false, isToday);
+      grid.appendChild(cell);
+    }
+
+    // Next month padding
+    const totalCells = firstDay + daysInMonth;
+    const remainder = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let d = 1; d <= remainder; d++) {
+      const cell = createCell(viewYear, viewMonth + 1, d, true);
+      grid.appendChild(cell);
+    }
+
+    updateStats();
+  }
+
+  function createCell(y, m, d, otherMonth, isToday) {
+    // Normalize month
+    let ny = y, nm = m;
+    if (m < 0) { ny = y - 1; nm = 11; }
+    else if (m > 11) { ny = y + 1; nm = 0; }
+
+    const cell = document.createElement('div');
+    cell.className = 'day-cell' + (otherMonth ? ' other-month' : '') + (isToday ? ' today' : '');
+
+    const numEl = document.createElement('div');
+    numEl.className = 'day-number';
+    numEl.textContent = d;
+    cell.appendChild(numEl);
+
+    const key = dayKey(ny, nm, d);
+    const prods = productions[key] || [];
+
+    prods.slice(0, 2).forEach(prod => {
+      const chip = document.createElement('div');
+      chip.className = 'production-chip ' + prod.brand;
+      chip.textContent = prod.name || 'Untitled Production';
+      chip.onclick = (e) => { e.stopPropagation(); openDetail(key, prod); };
+      cell.appendChild(chip);
+    });
+
+    if (prods.length > 2) {
+      const more = document.createElement('div');
+      more.className = 'more-indicator';
+      more.textContent = `+${prods.length - 2} more`;
+      cell.appendChild(more);
+    }
+
+    if (!otherMonth) {
+      cell.onclick = () => openAddPopup(ny, nm, d);
+    }
+
+    return cell;
+  }
+
+  function openAddPopup(y, m, d) {
+    selectedDay = { y, m, d };
+    selectedDayKey = dayKey(y, m, d);
+    document.getElementById('addPopupDate').textContent = formatDateLong(y, m, d);
+    document.getElementById('prodName').value = '';
+    document.getElementById('prodLocation').value = '';
+    document.getElementById('prodEquipment').value = '';
+    document.getElementById('prodActors').value = '';
+    document.getElementById('brandRP').checked = true;
+    document.getElementById('addOverlay').classList.add('active');
+    setTimeout(() => document.getElementById('prodName').focus(), 100);
+  }
+
+  function closeAddPopup(e) {
+    if (e && e.target !== document.getElementById('addOverlay')) return;
+    document.getElementById('addOverlay').classList.remove('active');
+  }
+
+  function saveProduction() {
+    const name = document.getElementById('prodName').value.trim();
+    if (!name) { document.getElementById('prodName').focus(); return; }
+
+    const brand = document.querySelector('input[name="brand"]:checked').value;
+    const location = document.getElementById('prodLocation').value.trim();
+    const equipment = document.getElementById('prodEquipment').value.trim();
+    const actors = document.getElementById('prodActors').value.trim();
+
+    if (!productions[selectedDayKey]) productions[selectedDayKey] = [];
+    productions[selectedDayKey].push({ id: Date.now(), name, brand, location, equipment, actors });
+
+    localStorage.setItem('productions', JSON.stringify(productions));
+    document.getElementById('addOverlay').classList.remove('active');
+    renderCalendar();
+  }
+
+  let currentDetailKey = null;
+  let currentDetailId = null;
+
+  function openDetail(key, prod) {
+    currentDetailKey = key;
+    currentDetailId = prod.id;
+
+    const brandName = prod.brand === 'rp' ? 'RealPrize' : 'Lonestar';
+    document.getElementById('detailBar').className = 'detail-popup-header-bar ' + prod.brand;
+    document.getElementById('detailBrandLabel').textContent = brandName;
+    document.getElementById('detailTitle').textContent = prod.name;
+
+    const pill = document.getElementById('detailBrandPill');
+    pill.className = 'detail-brand-pill ' + prod.brand;
+    pill.innerHTML = `<span style="width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;"></span> ${brandName}`;
+
+    // Parse date from key
+    const [ky, km, kd] = key.split('-').map(Number);
+    document.getElementById('detailDate').textContent = formatDateLong(ky, km - 1, kd);
+    document.getElementById('detailLocation').textContent = prod.location || '—';
+    document.getElementById('detailEquipment').textContent = prod.equipment || '—';
+    document.getElementById('detailActors').textContent = prod.actors || '—';
+
+    document.getElementById('deleteBtn').onclick = () => deleteProduction(key, prod.id);
+    document.getElementById('detailOverlay').classList.add('active');
+  }
+
+  function deleteProduction(key, id) {
+    if (!confirm('Delete this production? This cannot be undone.')) return;
+    productions[key] = (productions[key] || []).filter(p => p.id !== id);
+    if (productions[key].length === 0) delete productions[key];
+    localStorage.setItem('productions', JSON.stringify(productions));
+    document.getElementById('detailOverlay').classList.remove('active');
+    renderCalendar();
+  }
+
+  function closeDetailPopup(e) {
+    if (e && e.target !== document.getElementById('detailOverlay')) return;
+    document.getElementById('detailOverlay').classList.remove('active');
+  }
+
+  function changeMonth(delta) {
+    viewMonth += delta;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCalendar();
+  }
+
+  function goToToday() {
+    viewYear = currentDate.getFullYear();
+    viewMonth = currentDate.getMonth();
+    renderCalendar();
+  }
+
+  function updateStats() {
+    let total = 0, rp = 0, ls = 0, upcoming = 0;
+    const today = currentDate;
+
+    for (let d = 1; d <= 31; d++) {
+      const key = dayKey(viewYear, viewMonth, d);
+      if (!productions[key]) continue;
+      productions[key].forEach(p => {
+        total++;
+        if (p.brand === 'rp') rp++;
+        if (p.brand === 'ls') ls++;
+        // Upcoming: on or after today, in current view month/year
+        const pDate = new Date(viewYear, viewMonth, d);
+        if (pDate >= new Date(today.getFullYear(), today.getMonth(), today.getDate())) upcoming++;
+      });
+    }
+
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('statRP').textContent = rp;
+    document.getElementById('statLS').textContent = ls;
+    document.getElementById('statUpcoming').textContent = upcoming;
+  }
+
+  function toggleTheme() {
+    const body = document.body;
+    const current = body.getAttribute('data-theme');
+    body.setAttribute('data-theme', current === 'dark' ? 'light' : 'dark');
+  }
+
+  // Keyboard support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.getElementById('addOverlay').classList.remove('active');
+      document.getElementById('detailOverlay').classList.remove('active');
+    }
+  });
+
+  // Init
+  renderCalendar();
+</script>
+</body>
+</html>
